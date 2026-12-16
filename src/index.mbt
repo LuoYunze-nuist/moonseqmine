@@ -12,13 +12,13 @@ pub fn support_index(db : Database) -> SupportIndex raise MiningError {
   let snapshot = database(db.sequences)
   let postings : Map[Int32, Array[Int32]] = Map([])
   for sid = 0; sid < snapshot.sequences.length(); sid = sid + 1 {
-    let seen : Set[Int32] = Set([])
+    let seen : Map[Int32, Unit] = Map([])
     for event in snapshot.sequences[sid] {
       for item in event {
         if seen.contains(item) {
           continue
         }
-        seen.add(item)
+        seen[item] = ()
         postings.get_or_init(item, fn() { [] }).push(sid)
       }
     }
@@ -52,14 +52,14 @@ fn intersect_ids(left : Array[Int32], right : Array[Int32]) -> Array[Int32] {
 
 ///|
 fn SupportIndex::candidates(self : SupportIndex, p : Pattern) -> Array[Int32] {
-  let seen : Set[Int32] = Set([])
+  let seen : Map[Int32, Unit] = Map([])
   let lists : Array[Array[Int32]] = []
   for event in p.itemsets {
     for item in event {
       if seen.contains(item) {
         continue
       }
-      seen.add(item)
+      seen[item] = ()
       match self.postings.get(item) {
         None => return []
         Some(ids) => lists.push(ids)

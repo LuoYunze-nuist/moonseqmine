@@ -19,12 +19,10 @@ jobs:
       - name: Install official MoonBit toolchain
         run: |
           curl --fail --silent --show-error --location https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-moonbit.sh
-          bash /tmp/install-moonbit.sh
+          bash /tmp/install-moonbit.sh '1.0.0-rc2+ca74ebe6d'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Verify compiler baseline
-        run: |
-          moon version --all
-          python3 scripts/check_toolchain.py
+        run: python3 scripts/check_toolchain.py
       - name: Check formatting and public interfaces
         run: |
           moon fmt --check

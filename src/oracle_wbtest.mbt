@@ -22,12 +22,12 @@ fn oracle_product(
   at : Int32,
   built : Array[Array[Int32]],
   max_items : Int32,
-  keys : Set[String],
+  keys : Map[String, Unit],
 ) -> Unit {
   if at == events.length() {
     let p = Pattern::{ itemsets: built, }
     if item_count(p) <= max_items.to_int64() {
-      keys.add(pattern_key(p))
+      keys[pattern_key(p)] = ()
     }
     return
   }
@@ -46,7 +46,7 @@ fn brute_counts(
 ) -> Map[String, Int32] {
   let counts : Map[String, Int32] = Map([])
   for seq in db.sequences {
-    let keys : Set[String] = Set([])
+    let keys : Map[String, Unit] = Map([])
     for mask = 1; mask < 1 << seq.length(); mask = mask + 1 {
       let positions : Array[Int32] = []
       let events = []
@@ -70,7 +70,7 @@ fn brute_counts(
         oracle_product(events, 0, [], max_items, keys)
       }
     }
-    for key in keys {
+    for key, _ in keys {
       counts[key] = counts.get(key).unwrap_or(0) + 1
     }
   }

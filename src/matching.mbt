@@ -87,7 +87,7 @@ fn sequence_matches(
   let mut states : Array[(Int32, Int32)] = [(-1, -1)]
   for event in p.itemsets {
     let next : Array[(Int32, Int32)] = []
-    let seen : Set[(Int32, Int32)] = Set([])
+    let seen : Map[(Int32, Int32), Unit] = Map([])
     for state in states {
       let (first, last) = state
       for pos = last + 1; pos < seq.length(); pos = pos + 1 {
@@ -99,7 +99,7 @@ fn sequence_matches(
           let start = if first < 0 { pos } else { first }
           let pair = (start, pos)
           if !seen.contains(pair) {
-            seen.add(pair)
+            seen[pair] = ()
             next.push(pair)
           }
         }

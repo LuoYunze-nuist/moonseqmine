@@ -7,6 +7,7 @@ fn main raise {
   )
   let c = @seq.constraints(max_gap=0)
   let found = @seq.mine(db, @seq.options(2, max_items=3), constraints=c)
+  assert_eq(found.length(), 6)
   let p = @seq.pattern([[1], [2], [4]])
   let evidence = @seq.witnesses(db, p, constraints=c)
   assert_eq(evidence.length(), 2)
@@ -21,6 +22,7 @@ fn main raise {
     constraints=c,
   )
   assert_eq(comparisons[0].foreground_support, 2)
+  assert_eq(comparisons[0].background_support, 0)
   println(
     "adjacent patterns=\{found.length()}, complete embeddings=\{evidence.length()}",
   )

@@ -19,7 +19,7 @@ pub fn select_sequences(
   ids : Array[Int32],
 ) -> DatabaseSelection raise MiningError {
   validate_database(db)
-  let seen : Set[Int32] = Set([])
+  let seen : Map[Int32, Unit] = Map([])
   let sequences = []
   for id in ids {
     if id < 0 || id >= db.sequences.length() {
@@ -28,7 +28,7 @@ pub fn select_sequences(
     if seen.contains(id) {
       raise Invalid("duplicate selected sequence ID")
     }
-    seen.add(id)
+    seen[id] = ()
     sequences.push(db.sequences[id].map(fn(event) { event.copy() }))
   }
   { database: { sequences, }, source_ids: ids.copy(), }
@@ -119,7 +119,7 @@ pub fn summarize_database(db : Database) -> DatabaseSummary raise MiningError {
     if seq.length() > longest {
       longest = seq.length()
     }
-    let seen : Set[Int32] = Set([])
+    let seen : Map[Int32, Unit] = Map([])
     for event in seq {
       items += event.length().to_int64()
       for item in event {
@@ -129,7 +129,7 @@ pub fn summarize_database(db : Database) -> DatabaseSummary raise MiningError {
         }
         counts[item] = count + 1
         if !seen.contains(item) {
-          seen.add(item)
+          seen[item] = ()
           supports[item] = supports.get(item).unwrap_or(0) + 1
         }
       }

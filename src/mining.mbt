@@ -54,7 +54,7 @@ fn extend_projection(
   budget : ProjectionBudget,
 ) -> Map[Int32, Array[(Int32, Int32, Int32)]] raise MiningError {
   let out : Map[Int32, Array[(Int32, Int32, Int32)]] = Map([])
-  let seen : Set[(Int32, Int32, Int32, Int32)] = Set([])
+  let seen : Map[(Int32, Int32, Int32, Int32), Unit] = Map([])
   let last_item = if prefix.itemsets.is_empty() {
     -1
   } else {
@@ -77,7 +77,7 @@ fn extend_projection(
         if seen.contains(key) {
           continue
         }
-        seen.add(key)
+        seen[key] = ()
         budget.state()
         let entries = out.get_or_init(item, fn() { [] })
         entries.push(state)
@@ -95,7 +95,7 @@ fn extend_projection(
           if seen.contains(key) {
             continue
           }
-          seen.add(key)
+          seen[key] = ()
           budget.state()
           let entries = out.get_or_init(item, fn() { [] })
           entries.push((sid, start, pos))
@@ -108,9 +108,9 @@ fn extend_projection(
 
 ///|
 fn projection_support(states : Array[(Int32, Int32, Int32)]) -> Int32 {
-  let ids : Set[Int32] = Set([])
+  let ids : Map[Int32, Unit] = Map([])
   for state in states {
-    ids.add(state.0)
+    ids[state.0] = ()
   }
   ids.length()
 }

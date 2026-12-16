@@ -1,10 +1,34 @@
 #!/usr/bin/env python3
-"""Fail early when a global obsolete compiler has accidentally been selected."""
-import re
+"""Reject mixed or drifting tools in the pinned release build."""
 import subprocess
-result = subprocess.run(['moonc','-v'],capture_output=True,text=True,check=True)
-text = result.stdout + result.stderr
-match = re.search(r'(\d+)\.(\d+)\.(\d+)',text)
-if not match or tuple(map(int,match.groups())) < (0,10,20):
-    raise SystemExit('moonc >= 0.10.20 is required')
-print(text.strip())
+
+
+COMPILER = "v1.0.0-rc2+ca74ebe6d"
+TOOLS = "0.1.20261207"
+
+
+def output(*command):
+    result = subprocess.run(command, capture_output=True, text=True, check=True)
+    return (result.stdout + result.stderr).strip()
+
+
+def main():
+    versions = output("moon", "version", "--all")
+    print(versions)
+    actual = {}
+    for line in versions.splitlines():
+        parts = line.split()
+        if len(parts) >= 2:
+            actual[parts[0]] = parts[1]
+    for tool, expected in (("moon", TOOLS), ("moonc", COMPILER), ("moonrun", TOOLS)):
+        if actual.get(tool) != expected:
+            raise SystemExit(f"Expected {tool} {expected}, got {actual.get(tool)!r}")
+    # A different executable on PATH can disagree with moon's selected root.
+    if output("moonc", "-v").split()[:1] != [COMPILER]:
+        raise SystemExit("moonc on PATH does not match the pinned compiler")
+    if output("moonrun", "--version").split()[:2] != ["moonrun", TOOLS]:
+        raise SystemExit("moonrun on PATH does not match the pinned runtime")
+
+
+if __name__ == "__main__":
+    main()

@@ -15,7 +15,10 @@ fn main raise {
   let ag = @seq.pattern([[0], [2]])
   assert_eq(index.query_ids(ag), [0, 1])
   let rules = @seq.sequential_rules(db, frequent, min_confidence=0.5)
-  assert_true(rules.length() > 0)
+  assert_eq(frequent.length(), 9)
+  assert_eq(rules.length(), 6)
+  let agt = @seq.pattern([[0], [2], [3]])
+  assert_eq(index.query_ids(agt), [0, 1])
   let (foreground, background) = @seq.partition_database(db, [0, 1])
   let comparisons = @seq.compare_cohorts(
     foreground.database,

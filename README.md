@@ -6,12 +6,12 @@ MoonSeqMine 是用 MoonBit 实现的频繁序列挖掘基础库。输入是**多
 
 ## 安装与快速开始
 
-需要 MoonBit `moonc >= 0.10.20`。本次本地复验使用 `moonc 0.10.22+124d61d05`、`moon 0.1.20261119`（2026-11-25）；兼容最低版本仍为 `moonc >= 0.10.20`。库为纯 MoonBit，面向 wasm-gc、wasm、js、native；native 需要 C 编译器，JS 运行需要 Node.js。
+发布检查固定使用 `moonc v1.0.0-rc2+ca74ebe6d` 和 `moon` / `moonrun 0.1.20261207`，在仓库根目录执行 `python scripts/check_toolchain.py` 可核对。库原有兼容下限为 `moonc >= 0.10.20`；另用 `moonc 0.10.22+124d61d05`、`moon` / `moonrun 0.1.20261119` 做兼容回归，不代表逐版实测。库为纯 MoonBit，面向 wasm-gc、wasm、js、native；native 需要 C 编译器，JS 运行需要 Node.js。
 
-在现有模块根目录安装精确版本：
+在现有模块根目录安装精确版本；本地检出仓库后也可直接运行下文的三个示例：
 
 ```sh
-moon add LuoYunze-nuist/moonseqmine@0.2.0
+moon add LuoYunze-nuist/moonseqmine@0.2.1
 ```
 
 在调用包的 `moon.pkg` 中导入：
@@ -47,7 +47,7 @@ test "ordered itemsets" {
 - `support_index` 对数据库建隔离快照及倒排候选表；`query_ids`、`query_support` 仍做精确顺序与位置约束匹配。原数组的后续修改不影响索引。
 - `closed_patterns` / `maximal_patterns` **只相对于所传入的有界模式族**定义。传入不完整列表或 `max_items` 较小，不能据此宣称在无限模式空间中全局闭合/极大。重复模式支持冲突会报错。位置约束可能破坏任意子模式的支持单调性，筛选依旧仅比较传入模式及其实际支持。
 - `compare_cohorts` 给出两组支持率、差值和可选比值；空群组支持率定义为 0，背景率为 0 时比值为 `None`。
-- `sequential_rules` 只在完整项集边界拆分前缀/后缀，重新核对无约束支持，计算 confidence 和 lift。它不接受位置约束语义，不推断因果或显著性。
+- `sequential_rules` 只在完整项集边界拆分前缀/后缀，非空数据库重新核对无约束支持，计算 confidence 和 lift；空库在输入结构校验后返回空数组。它不接受位置约束语义，不推断因果或显著性。
 - `select_sequences` / `partition_database` 保留来源序列 ID，拒绝重复加权；`relative_min_support(N,a,b)` 用 Int64 精确计算 `ceil(N*a/b)`；空库返回 0，需要调用方先处理再传给 `options`。`summarize_database` 区分记录支持与事件出现次数。
 
 完整公共接口见 [`src/pkg.generated.mbti`](src/pkg.generated.mbti)，实现约束见 [架构说明](docs/architecture.md)。所有错误统一为 `MiningError` 的 `Invalid`、`Parse` 或 `Resource`。
@@ -70,11 +70,11 @@ moon run src/examples/services --target wasm-gc --deny-warn
 moon run src/examples/symbols --target wasm-gc --deny-warn
 ```
 
-1. **行为路径**：四条客户行为序列，经标签编码、挖掘及有界闭合筛选，输出 `browse -> cart : 3/4` 等带支持数的路径。
+1. **行为路径**：四条客户行为序列，经标签编码、`top_k` 排行及 `supporting_ids` 核对，输出 `browse -> cart : 3/4` 等带支持数的路径。
 2. **服务事件**：SPMF 请求批次，经邻接约束挖掘、证据验证及群组比较，输出 6 个模式和 2 个完整嵌入；测试断言保留成功请求与重试请求的差异。
 3. **符号序列**：三条合成符号记录，经挖掘、支持索引和描述性规则，输出 9 个频繁模式、6 条规则及 `A -> G -> T : 2`。这是离散序列挖掘，不是基因比对。
 
-Top-K 也可直接用于候选排行：
+也可在快速开始测试的 `db` 定义之后加入以下 Top-K 排行代码：
 
 ```moonbit
 let ranked = @seq.top_k(db, 4, max_items=3)
@@ -93,7 +93,7 @@ moon build --deny-warn --target wasm-gc
 moon test --deny-warn --target wasm-gc
 ```
 
-将目标改为 `wasm`、`js`、`native` 可重复其他后端检查、构建及测试。CI 对四个目标都执行这些步骤并运行三个示例；本机 Windows 未配置 C 编译器，native 实际运行证据由 Ubuntu CI 提供。
+将目标改为 `wasm`、`js`、`native` 可重复其他后端检查、构建及测试。CI 为四个目标配置了这些步骤和三个示例；native 实际运行结果须核对相应提交的 Ubuntu CI，不能由其他后端推断。
 
 核心测试包括 864 次独立源序列位置/项子集穷举对照（非调用同一挖掘器作期望）、Top-K 多个 `k` 值与独立 powerset oracle 对照，以及 128 个 Python PrefixSpan 标量序列差分用例。仅生成的测试向量不计入生产行数。可重建参考向量：
 
