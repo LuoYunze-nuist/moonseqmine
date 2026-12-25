@@ -10,33 +10,30 @@ fn postprocess_copy_pattern(p : Pattern) -> Pattern {
 fn postprocess_family(
   patterns : Array[FrequentPattern],
 ) -> Array[FrequentPattern] raise MiningError {
-  let unique : Array[FrequentPattern] = []
+  // Nonnegative decimal IDs and distinct item / event separators make
+  // the structural key injective once the pattern has been validated.
+  let unique : Map[String, FrequentPattern] = Map([])
+  let keys : Array[String] = []
   for record in patterns {
     validate_pattern(record.pattern)
     if record.support < 1 {
       raise Invalid("pattern support must be positive")
     }
-    let mut duplicate = false
-    for previous in unique {
-      if previous.pattern == record.pattern {
-        if previous.support != record.support {
-          raise Invalid("identical patterns have conflicting support")
-        }
-        duplicate = true
-        break
+    let key = pattern_key(record.pattern)
+    if unique.get(key) is Some(previous) {
+      if previous.support != record.support {
+        raise Invalid("identical patterns have conflicting support")
       }
-    }
-    if !duplicate {
-      unique.push({
+    } else {
+      keys.push(key)
+      unique[key] = {
         pattern: postprocess_copy_pattern(record.pattern),
         support: record.support,
-      })
+      }
     }
   }
-  unique.sort_by(fn(a, b) {
-    pattern_key(a.pattern).compare(pattern_key(b.pattern))
-  })
-  unique
+  keys.sort()
+  keys.map(fn(key) { unique[key] })
 }
 
 ///|
@@ -45,12 +42,18 @@ fn postprocess_select(
   same_support~ : Bool,
   coverage~ : Array[Array[Int32]] = [],
 ) -> Array[FrequentPattern] raise MiningError {
+  let widths = family.map(fn(record) { item_count(record.pattern) })
+  let indices = Array::makei(family.length(), fn(i) { i })
+  indices.sort_by(fn(i, j) { widths[j].compare(widths[i]) })
   let result : Array[FrequentPattern] = []
   for i, candidate in family {
     let mut removed = false
-    for j, other in family {
-      if item_count(candidate.pattern) < item_count(other.pattern) &&
-        (!same_support || candidate.support == other.support) &&
+    for j in indices {
+      if widths[j] <= widths[i] {
+        break
+      }
+      let other = family[j]
+      if (!same_support || candidate.support == other.support) &&
         (coverage.is_empty() || coverage[i] == coverage[j]) &&
         is_subpattern(candidate.pattern, other.pattern) {
         removed = true

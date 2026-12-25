@@ -28,62 +28,78 @@ fn latest_positions(
 }
 
 ///|
+/// Return true only when this entire suffix had no result because the
+/// span was exhausted. A later parent (with the SAME first position) can
+/// then find no completion either: its search starts later, and our scan
+/// reached the span boundary without being stopped by the incoming gap.
 fn collect_witnesses(
   seq : Array[Array[Int32]],
   p : Pattern,
   sid : Int32,
   c : Constraints,
   latest : Array[Int32],
-  dead : Array[(Int32, Int32, Int32)],
+  dead : Array[(Int32, Int32)],
   positions : Array[Int32],
   out : Array[Witness],
   max_witnesses : Int32,
   budget : WorkBudget,
-) -> Unit raise MiningError {
+) -> Bool raise MiningError {
   let depth = positions.length()
   if depth == p.itemsets.length() {
     if out.length() >= max_witnesses {
       raise Resource("witness limit exceeded")
     }
     out.push({ sequence_id: sid, positions: positions.copy(), })
-    return
+    return false
   }
   let last = if positions.is_empty() { -1 } else { positions[depth - 1] }
   let first = if positions.is_empty() { -1 } else { positions[0] }
-  // Once a candidate passes the incoming gap check, its suffix depends only
-  // on depth, position and (for span) the first position. Cache one interval
-  // of proven failures per depth. Never merge successful embeddings.
-  let key = if c.max_span is Some(_) { first } else { -1 }
+  // Cache only unconditional failures. A mismatch or an unreachable
+  // outgoing gap is independent of the embedding's first position.
+  let initial = out.length()
   let mut pos = last + 1
   while pos <= latest[depth] {
-    let (start, lo, hi) = dead[depth]
-    if start == key && lo <= pos && pos <= hi {
+    let (lo, hi) = dead[depth]
+    if lo <= pos && pos <= hi {
       pos = hi + 1
       continue
     }
     budget.tick()
-    if !position_allowed(first, last, pos, c) {
+    if last >= 0 && c.max_gap is Some(gap) && pos - last - 1 > gap {
       break
+    }
+    if first >= 0 && c.max_span is Some(span) && pos - first > span {
+      return out.length() == initial
     }
     let before = out.length()
     if contains_itemset(seq[pos], p.itemsets[depth]) {
       positions.push(pos)
-      collect_witnesses(
+      let span_cut = collect_witnesses(
         seq, p, sid, c, latest, dead, positions, out, max_witnesses, budget,
       )
       let _ = positions.pop()
+      if span_cut {
+        // Only the outer loop can move the span window. Never cache a
+        // failure due to this window or discard another successful path.
+        if depth != 0 {
+          return out.length() == initial
+        }
+        pos += 1
+        continue
+      }
     }
     if out.length() == before {
-      dead[depth] = if start == key && hi + 1 == pos {
-        (key, lo, pos)
-      } else if start == key && lo == pos + 1 {
-        (key, pos, hi)
+      dead[depth] = if hi + 1 == pos {
+        (lo, pos)
+      } else if lo == pos + 1 {
+        (pos, hi)
       } else {
-        (key, pos, pos)
+        (pos, pos)
       }
     }
     pos += 1
   }
+  false
 }
 
 ///|
@@ -115,13 +131,13 @@ pub fn witnesses(
       continue
     }
     let latest = latest_positions(seq, p, budget)
-    collect_witnesses(
+    let _ = collect_witnesses(
       seq,
       p,
       sid,
       constraints,
       latest,
-      Array::make(p.itemsets.length(), (-1, 0, -1)),
+      Array::make(p.itemsets.length(), (0, -1)),
       [],
       out,
       max_witnesses,

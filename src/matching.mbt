@@ -88,7 +88,11 @@ fn sequence_matches(
     (c.max_span is Some(span) && span < p.itemsets.length() - 1) {
     return false
   }
-  if c.max_gap is None && c.max_span is None {
+  // No skipped positions can exceed the spare events in this record.
+  let slack = seq.length() - p.itemsets.length()
+  let gap_binds = c.max_gap is Some(gap) && gap < slack
+  let span_binds = c.max_span is Some(span) && span < seq.length() - 1
+  if !gap_binds && !span_binds {
     let mut depth = 0
     for event in seq {
       budget.tick()
@@ -101,36 +105,55 @@ fn sequence_matches(
     }
     return false
   }
-  let mut states : Array[(Int32, Int32)] = [(-1, -1)]
-  // Inductively, later prefix ends have starts no earlier than their
-  // predecessors. A position reachable from any prefix is reachable from
-  // the last prefix ending strictly before it, even under both bounds.
-  for depth, event in p.itemsets {
-    let next : Array[(Int32, Int32)] = []
-    for i, state in states {
-      let (first, last) = state
-      let stop = if i + 1 < states.length() {
-        states[i + 1].1 + 1
-      } else {
-        seq.length()
+  // Scan the matching grid by skipped-event count, not by pattern row.
+  // On diagonal d the candidate for depth i is at d+i. Its predecessor's
+  // cell on this same diagonal is d+i-1, so the latest known predecessor
+  // ends strictly earlier. Later ends also have nondecreasing starts and
+  // dominate earlier ends under both bounds. Stop at the first full path.
+  let frontier : Array[(Int32, Int32)] = []
+  let mut active = [0]
+  let mut next : Array[Int32] = []
+  for d = 0; d <= slack; d = d + 1 {
+    let mut cursor = 0
+    let mut depth = 0
+    while true {
+      if cursor < active.length() && active[cursor] == depth {
+        cursor += 1
       }
-      for pos = last + 1; pos < stop; pos = pos + 1 {
-        budget.tick()
-        if !position_allowed(first, last, pos, c) {
-          break
-        }
-        if contains_itemset(seq[pos], event) {
+      let pos = d + depth
+      let (first, last) = if depth == 0 {
+        (-1, -1)
+      } else {
+        frontier[depth - 1]
+      }
+      budget.tick()
+      // An expired predecessor stays expired until a new match at the
+      // preceding depth reactivates this depth. Skip such gaps entirely.
+      if position_allowed(first, last, pos, c) {
+        next.push(depth)
+        if contains_itemset(seq[pos], p.itemsets[depth]) {
           if depth + 1 == p.itemsets.length() {
             return true
           }
-          next.push((if first < 0 { pos } else { first }, pos))
+          let state = (if first < 0 { pos } else { first }, pos)
+          if depth == frontier.length() {
+            frontier.push(state)
+          } else {
+            frontier[depth] = state
+          }
+          depth += 1
+          continue
         }
       }
+      if cursor == active.length() {
+        break
+      }
+      depth = active[cursor]
     }
-    if next.is_empty() {
-      return false
-    }
-    states = next
+    active.clear()
+    let previous = active
+    active = next
+    next = previous
   }
   false
 }

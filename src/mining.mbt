@@ -166,37 +166,38 @@ fn grow_prefix(
 }
 
 ///|
-fn top_k_threshold(results : Array[FrequentPattern], k : Int32) -> Int32 {
-  if results.length() < k {
-    1
+// The worst retained record is at the root of this max-heap. The key
+// is immutable during the search: descendants copy every prefix itemset.
+#derive(Eq)
+priv struct RankedPattern {
+  key : String
+  record : FrequentPattern
+}
+
+///|
+impl Compare for RankedPattern with fn compare(self, other) {
+  let order = other.record.support.compare(self.record.support)
+  if order != 0 {
+    order
   } else {
-    results[results.length() - 1].support
+    self.key.compare(other.key)
   }
 }
 
 ///|
 fn insert_top_k(
-  results : Array[FrequentPattern],
+  results : @priority_queue.PriorityQueue[RankedPattern],
   record : FrequentPattern,
   k : Int32,
 ) -> Unit {
-  results.push({
-    pattern: {
-      itemsets: record.pattern.itemsets.map(fn(event) { event.copy() }),
-    },
-    support: record.support,
-  })
-  results.sort_by(fn(a, b) {
-    let support_order = b.support.compare(a.support)
-    if support_order != 0 {
-      support_order
-    } else {
-      pattern_key(a.pattern).compare(pattern_key(b.pattern))
+  let candidate = RankedPattern::{ key: pattern_key(record.pattern), record, }
+  if results.length() == k && results.peek() is Some(worst) {
+    if candidate >= worst {
+      return
     }
-  })
-  if results.length() > k {
     let _ = results.pop()
   }
+  results.push(candidate)
 }
 
 ///|
@@ -207,7 +208,7 @@ fn grow_top_k(
   depth : Int32,
   budget : ProjectionBudget,
   k : Int32,
-  results : Array[FrequentPattern],
+  results : @priority_queue.PriorityQueue[RankedPattern],
 ) -> Unit raise MiningError {
   if depth >= budget.options.max_items {
     return
@@ -234,7 +235,9 @@ fn grow_top_k(
     for item in keys {
       let next_states = projections[item]
       let count = projection_support(next_states)
-      if count < top_k_threshold(results, k) {
+      if results.length() == k &&
+        results.peek() is Some(worst) &&
+        count < worst.record.support {
         continue
       }
       let itemsets = prefix.itemsets.map(fn(event) { event.copy() })
@@ -289,9 +292,12 @@ pub fn top_k(
     budget.state()
     initial.push((sid, -1, -1))
   }
-  let results : Array[FrequentPattern] = []
+  let results : @priority_queue.PriorityQueue[RankedPattern] = @priority_queue.PriorityQueue([],
+  )
   grow_top_k(db, { itemsets: [], }, initial, 0, budget, k, results)
-  results
+  let ranked = results.to_array()
+  ranked.rev_in_place()
+  ranked.map(fn(entry) { entry.record })
 }
 
 ///|

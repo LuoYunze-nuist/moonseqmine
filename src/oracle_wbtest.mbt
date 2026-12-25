@@ -120,6 +120,7 @@ test "864 bounded databases agree with independent source powerset oracle" {
             filtered[key] = value
           }
         }
+        assert_eq(actual.length(), filtered.length())
         assert_eq(actual_map, filtered)
       }
     }

@@ -11,6 +11,7 @@ test "Python PrefixSpan scalar differential 0/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -99,6 +100,7 @@ test "Python PrefixSpan scalar differential 0/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("1", 3), ("1;3", 2), ("2", 2), ("3", 2)]))
@@ -135,6 +137,7 @@ test "Python PrefixSpan scalar differential 1/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -221,6 +224,7 @@ test "Python PrefixSpan scalar differential 1/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -273,6 +277,7 @@ test "Python PrefixSpan scalar differential 2/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -347,6 +352,7 @@ test "Python PrefixSpan scalar differential 2/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 2), ("2", 2), ("3", 2)]))
@@ -383,6 +389,7 @@ test "Python PrefixSpan scalar differential 3/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -456,6 +463,7 @@ test "Python PrefixSpan scalar differential 3/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("1", 3), ("1;0", 2)]))
@@ -492,6 +500,7 @@ test "Python PrefixSpan scalar differential 4/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -553,6 +562,7 @@ test "Python PrefixSpan scalar differential 4/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -600,6 +610,7 @@ test "Python PrefixSpan scalar differential 5/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -683,6 +694,7 @@ test "Python PrefixSpan scalar differential 5/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -725,6 +737,7 @@ test "Python PrefixSpan scalar differential 6/1" {
   let db = @moonseqmine.database([[[3], [0], [1]], [[3], [3]], [[3]], []])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -768,6 +781,7 @@ test "Python PrefixSpan scalar differential 6/2" {
   let db = @moonseqmine.database([[[3], [0], [1]], [[3], [3]], [[3]], []])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("3", 3)]))
@@ -804,6 +818,7 @@ test "Python PrefixSpan scalar differential 7/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -859,6 +874,7 @@ test "Python PrefixSpan scalar differential 7/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 3), ("2", 2), ("3", 2)]))
@@ -895,6 +911,7 @@ test "Python PrefixSpan scalar differential 8/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -957,6 +974,7 @@ test "Python PrefixSpan scalar differential 8/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 2), ("2", 2), ("3", 3)]))
@@ -993,6 +1011,7 @@ test "Python PrefixSpan scalar differential 9/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1063,6 +1082,7 @@ test "Python PrefixSpan scalar differential 9/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("2", 2), ("3", 3), ("3;2", 2)]))
@@ -1099,6 +1119,7 @@ test "Python PrefixSpan scalar differential 10/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1175,6 +1196,7 @@ test "Python PrefixSpan scalar differential 10/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("0;2", 2), ("2", 2), ("3", 2)]))
@@ -1211,6 +1233,7 @@ test "Python PrefixSpan scalar differential 11/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1273,6 +1296,7 @@ test "Python PrefixSpan scalar differential 11/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("1", 2), ("3", 2), ("3;0", 2)]))
@@ -1309,6 +1333,7 @@ test "Python PrefixSpan scalar differential 12/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1372,6 +1397,7 @@ test "Python PrefixSpan scalar differential 12/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1411,6 +1437,7 @@ test "Python PrefixSpan scalar differential 13/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1462,6 +1489,7 @@ test "Python PrefixSpan scalar differential 13/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("1", 2), ("2", 2)]))
@@ -1498,6 +1526,7 @@ test "Python PrefixSpan scalar differential 14/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1571,6 +1600,7 @@ test "Python PrefixSpan scalar differential 14/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1619,6 +1649,7 @@ test "Python PrefixSpan scalar differential 15/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1680,6 +1711,7 @@ test "Python PrefixSpan scalar differential 15/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 3), ("2", 2), ("2;1", 2)]))
@@ -1711,6 +1743,7 @@ test "Python PrefixSpan scalar differential 16/1" {
   let db = @moonseqmine.database([[[3], [0]], [[1]], [[2]], [[3]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 1), ("1", 1), ("2", 1), ("3", 2), ("3;0", 1)]))
@@ -1742,6 +1775,7 @@ test "Python PrefixSpan scalar differential 16/2" {
   let db = @moonseqmine.database([[[3], [0]], [[1]], [[2]], [[3]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("3", 2)]))
@@ -1778,6 +1812,7 @@ test "Python PrefixSpan scalar differential 17/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1848,6 +1883,7 @@ test "Python PrefixSpan scalar differential 17/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1887,6 +1923,7 @@ test "Python PrefixSpan scalar differential 18/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -1952,6 +1989,7 @@ test "Python PrefixSpan scalar differential 18/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("2", 3), ("2;0", 2), ("2;2", 2)]))
@@ -1988,6 +2026,7 @@ test "Python PrefixSpan scalar differential 19/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2078,6 +2117,7 @@ test "Python PrefixSpan scalar differential 19/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2117,6 +2157,7 @@ test "Python PrefixSpan scalar differential 20/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2231,6 +2272,7 @@ test "Python PrefixSpan scalar differential 20/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2291,6 +2333,7 @@ test "Python PrefixSpan scalar differential 21/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2379,6 +2422,7 @@ test "Python PrefixSpan scalar differential 21/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2426,6 +2470,7 @@ test "Python PrefixSpan scalar differential 22/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2496,6 +2541,7 @@ test "Python PrefixSpan scalar differential 22/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2545,6 +2591,7 @@ test "Python PrefixSpan scalar differential 23/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2601,6 +2648,7 @@ test "Python PrefixSpan scalar differential 23/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("2", 2)]))
@@ -2637,6 +2685,7 @@ test "Python PrefixSpan scalar differential 24/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2704,6 +2753,7 @@ test "Python PrefixSpan scalar differential 24/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("0;0", 2), ("2", 2), ("3", 2), ("3;0", 2)]))
@@ -2740,6 +2790,7 @@ test "Python PrefixSpan scalar differential 25/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2819,6 +2870,7 @@ test "Python PrefixSpan scalar differential 25/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2866,6 +2918,7 @@ test "Python PrefixSpan scalar differential 26/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -2976,6 +3029,7 @@ test "Python PrefixSpan scalar differential 26/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3030,6 +3084,7 @@ test "Python PrefixSpan scalar differential 27/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3121,6 +3176,7 @@ test "Python PrefixSpan scalar differential 27/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3171,6 +3227,7 @@ test "Python PrefixSpan scalar differential 28/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3222,6 +3279,7 @@ test "Python PrefixSpan scalar differential 28/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("2", 2), ("2;2", 2)]))
@@ -3258,6 +3316,7 @@ test "Python PrefixSpan scalar differential 29/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3318,6 +3377,7 @@ test "Python PrefixSpan scalar differential 29/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("2", 2)]))
@@ -3354,6 +3414,7 @@ test "Python PrefixSpan scalar differential 30/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3414,6 +3475,7 @@ test "Python PrefixSpan scalar differential 30/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("2", 3), ("2;3", 2), ("3", 2)]))
@@ -3450,6 +3512,7 @@ test "Python PrefixSpan scalar differential 31/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3509,6 +3572,7 @@ test "Python PrefixSpan scalar differential 31/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("0;3", 2), ("2", 2), ("3", 3)]))
@@ -3545,6 +3609,7 @@ test "Python PrefixSpan scalar differential 32/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3601,6 +3666,7 @@ test "Python PrefixSpan scalar differential 32/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("2", 2), ("3", 2), ("3;2", 2)]))
@@ -3637,6 +3703,7 @@ test "Python PrefixSpan scalar differential 33/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3716,6 +3783,7 @@ test "Python PrefixSpan scalar differential 33/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("1", 2), ("2", 2), ("2;2", 2), ("3", 4)]))
@@ -3752,6 +3820,7 @@ test "Python PrefixSpan scalar differential 34/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3820,6 +3889,7 @@ test "Python PrefixSpan scalar differential 34/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3859,6 +3929,7 @@ test "Python PrefixSpan scalar differential 35/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -3938,6 +4009,7 @@ test "Python PrefixSpan scalar differential 35/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("0;1", 2), ("1", 3), ("3", 2), ("3;1", 2)]))
@@ -3974,6 +4046,7 @@ test "Python PrefixSpan scalar differential 36/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4059,6 +4132,7 @@ test "Python PrefixSpan scalar differential 36/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4105,6 +4179,7 @@ test "Python PrefixSpan scalar differential 37/1" {
   let db = @moonseqmine.database([[], [[2]], [], []])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("2", 1)]))
@@ -4136,6 +4211,7 @@ test "Python PrefixSpan scalar differential 37/2" {
   let db = @moonseqmine.database([[], [[2]], [], []])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([]))
@@ -4172,6 +4248,7 @@ test "Python PrefixSpan scalar differential 38/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4245,6 +4322,7 @@ test "Python PrefixSpan scalar differential 38/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4293,6 +4371,7 @@ test "Python PrefixSpan scalar differential 39/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4343,6 +4422,7 @@ test "Python PrefixSpan scalar differential 39/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([]))
@@ -4379,6 +4459,7 @@ test "Python PrefixSpan scalar differential 40/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4473,6 +4554,7 @@ test "Python PrefixSpan scalar differential 40/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4521,6 +4603,7 @@ test "Python PrefixSpan scalar differential 41/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4606,6 +4689,7 @@ test "Python PrefixSpan scalar differential 41/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4655,6 +4739,7 @@ test "Python PrefixSpan scalar differential 42/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4731,6 +4816,7 @@ test "Python PrefixSpan scalar differential 42/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4782,6 +4868,7 @@ test "Python PrefixSpan scalar differential 43/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4868,6 +4955,7 @@ test "Python PrefixSpan scalar differential 43/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -4918,6 +5006,7 @@ test "Python PrefixSpan scalar differential 44/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5004,6 +5093,7 @@ test "Python PrefixSpan scalar differential 44/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5063,6 +5153,7 @@ test "Python PrefixSpan scalar differential 45/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5139,6 +5230,7 @@ test "Python PrefixSpan scalar differential 45/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5188,6 +5280,7 @@ test "Python PrefixSpan scalar differential 46/1" {
   let db = @moonseqmine.database([[], [], [[0], [2], [2], [0]], [[0], [2]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5233,6 +5326,7 @@ test "Python PrefixSpan scalar differential 46/2" {
   let db = @moonseqmine.database([[], [], [[0], [2], [2], [0]], [[0], [2]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("0;2", 2), ("2", 2)]))
@@ -5269,6 +5363,7 @@ test "Python PrefixSpan scalar differential 47/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5334,6 +5429,7 @@ test "Python PrefixSpan scalar differential 47/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5368,6 +5464,7 @@ test "Python PrefixSpan scalar differential 48/1" {
   let db = @moonseqmine.database([[], [], [[2], [3], [3], [1]], [[1]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5414,6 +5511,7 @@ test "Python PrefixSpan scalar differential 48/2" {
   let db = @moonseqmine.database([[], [], [[2], [3], [3], [1]], [[1]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 2)]))
@@ -5445,6 +5543,7 @@ test "Python PrefixSpan scalar differential 49/1" {
   let db = @moonseqmine.database([[[0], [3], [2]], [], [], [[2], [1], [0], [2]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5498,6 +5597,7 @@ test "Python PrefixSpan scalar differential 49/2" {
   let db = @moonseqmine.database([[[0], [3], [2]], [], [], [[2], [1], [0], [2]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("0;2", 2), ("2", 2)]))
@@ -5534,6 +5634,7 @@ test "Python PrefixSpan scalar differential 50/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5605,6 +5706,7 @@ test "Python PrefixSpan scalar differential 50/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 2)]))
@@ -5641,6 +5743,7 @@ test "Python PrefixSpan scalar differential 51/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5746,6 +5849,7 @@ test "Python PrefixSpan scalar differential 51/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5798,6 +5902,7 @@ test "Python PrefixSpan scalar differential 52/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5853,6 +5958,7 @@ test "Python PrefixSpan scalar differential 52/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("3", 2), ("3;3", 2)]))
@@ -5884,6 +5990,7 @@ test "Python PrefixSpan scalar differential 53/1" {
   let db = @moonseqmine.database([[], [[1], [0], [1]], [[1], [2]], [[3], [2]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -5929,6 +6036,7 @@ test "Python PrefixSpan scalar differential 53/2" {
   let db = @moonseqmine.database([[], [[1], [0], [1]], [[1], [2]], [[3], [2]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 2), ("2", 2)]))
@@ -5965,6 +6073,7 @@ test "Python PrefixSpan scalar differential 54/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6047,6 +6156,7 @@ test "Python PrefixSpan scalar differential 54/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("2", 2), ("2;3", 2), ("3", 2)]))
@@ -6083,6 +6193,7 @@ test "Python PrefixSpan scalar differential 55/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6162,6 +6273,7 @@ test "Python PrefixSpan scalar differential 55/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6201,6 +6313,7 @@ test "Python PrefixSpan scalar differential 56/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6269,6 +6382,7 @@ test "Python PrefixSpan scalar differential 56/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 2), ("0;0", 2), ("1", 2)]))
@@ -6305,6 +6419,7 @@ test "Python PrefixSpan scalar differential 57/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6384,6 +6499,7 @@ test "Python PrefixSpan scalar differential 57/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 4), ("0;1", 2), ("1", 2), ("2", 2)]))
@@ -6420,6 +6536,7 @@ test "Python PrefixSpan scalar differential 58/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6493,6 +6610,7 @@ test "Python PrefixSpan scalar differential 58/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("0", 3), ("0;0", 3), ("1", 2), ("2", 2)]))
@@ -6529,6 +6647,7 @@ test "Python PrefixSpan scalar differential 59/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6631,6 +6750,7 @@ test "Python PrefixSpan scalar differential 59/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6682,6 +6802,7 @@ test "Python PrefixSpan scalar differential 60/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6747,6 +6868,7 @@ test "Python PrefixSpan scalar differential 60/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 2), ("2", 2), ("3", 2)]))
@@ -6783,6 +6905,7 @@ test "Python PrefixSpan scalar differential 61/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6880,6 +7003,7 @@ test "Python PrefixSpan scalar differential 61/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -6938,6 +7062,7 @@ test "Python PrefixSpan scalar differential 62/1" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -7006,6 +7131,7 @@ test "Python PrefixSpan scalar differential 62/2" {
   ])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -7053,6 +7179,7 @@ test "Python PrefixSpan scalar differential 63/1" {
   let db = @moonseqmine.database([[[2], [1]], [[1], [2]], [], [[3], [1]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(1, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(
@@ -7087,6 +7214,7 @@ test "Python PrefixSpan scalar differential 63/2" {
   let db = @moonseqmine.database([[[2], [1]], [[1], [2]], [], [[3], [1]]])
   let actual : Map[String, Int32] = Map([])
   for record in @moonseqmine.mine(db, @moonseqmine.options(2, max_items=4)) {
+    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))
     actual[@moonseqmine.pattern_key(record.pattern)] = record.support
   }
   assert_eq(actual, Map([("1", 3), ("2", 2)]))

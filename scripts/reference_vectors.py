@@ -37,6 +37,7 @@ def generate():
                       '  let db = @moonseqmine.database('+json.dumps(db,separators=(',',':'))+')',
                       '  let actual : Map[String, Int32] = Map([])',
                       f'  for record in @moonseqmine.mine(db,@moonseqmine.options({minimum},max_items=4)) {{',
+                      '    assert_false(actual.contains(@moonseqmine.pattern_key(record.pattern)))',
                       '    actual[@moonseqmine.pattern_key(record.pattern)] = record.support',
                       '  }', '  assert_eq(actual,Map(['+literal+']))']
             for k in (1, 2, 5):
@@ -47,19 +48,27 @@ def generate():
     return '\n'.join(lines)+'\n'
 
 
+def normalize(text):
+    # Tokenize this generator's limited syntax. Formatting may add comments
+    # and trailing commas, but must not change literals or join identifiers.
+    tokens = re.findall(r'"(?:[^"\\]|\\.)*"|//[^\n]*|\w+|\S', text)
+    code = [token for token in tokens if not token.startswith('//')]
+    return [t for i, t in enumerate(code)
+            if not (t == ',' and i + 1 < len(code) and code[i + 1] in (']', ')'))]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--check',action='store_true')
     args = parser.parse_args()
     path = Path(__file__).resolve().parents[1]/'src'/'reference_test.mbt'
     generated = generate()
-    # moon fmt changes layout, so compare lexical content ignoring whitespace.
-    # All generated strings are decimal IDs separated by semicolons: no spaces.
     if args.check:
-        def normalize(text):
-            text = re.sub(r'//[^\n]*', '', text)
-            text = ''.join(text.split()).replace('Int32','Int')
-            return re.sub(r',(?=[\]\)])', '', text)
+        # Guard the comparison itself against silently accepting fixture drift.
+        sample = 'let a : Array[Int32] = [("0;1", 1)]'
+        for changed in (sample.replace('0;1', '0; 1'), sample.replace('Int32', 'Int')):
+            if normalize(sample) == normalize(changed):
+                raise SystemExit('Reference comparison ignored a literal or type change')
         if normalize(path.read_text(encoding='utf-8')) != normalize(generated):
             raise SystemExit('Reference fixture mismatch; regenerate and inspect diff')
         print('128 deterministic PrefixSpan reference fixtures verified')

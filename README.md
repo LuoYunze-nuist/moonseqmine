@@ -11,7 +11,7 @@ MoonSeqMine 是用 MoonBit 实现的频繁序列挖掘基础库。输入是**多
 在现有模块根目录安装精确版本；本地检出仓库后也可直接运行下文的三个示例：
 
 ```sh
-moon add LuoYunze-nuist/moonseqmine@0.3.0
+moon add LuoYunze-nuist/moonseqmine@0.3.1
 ```
 
 从 0.2.1 升级时，原有流式解析、独立编码和按支持数判断闭合的入口仍可使用。0.3.0 新增 `parse_spmf_lines`、`encode_labeled_sequences_with_dictionary`、`closed_patterns_by_ids` 和规则的 `max_steps` 参数。
