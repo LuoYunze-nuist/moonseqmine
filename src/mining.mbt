@@ -42,7 +42,7 @@ fn ProjectionBudget::state(self : ProjectionBudget) -> Unit raise MiningError {
 }
 
 // Each state is (sequence ID, first itemset position, last itemset position).
-// Distinct starts must survive max_span and max_gap constraints.
+// Retain the latest feasible start for each end.
 
 ///|
 fn extend_projection(
@@ -54,14 +54,17 @@ fn extend_projection(
   budget : ProjectionBudget,
 ) -> Map[Int32, Array[(Int32, Int32, Int32)]] raise MiningError {
   let out : Map[Int32, Array[(Int32, Int32, Int32)]] = Map([])
-  let seen : Map[(Int32, Int32, Int32, Int32), Unit] = Map([])
   let last_item = if prefix.itemsets.is_empty() {
     -1
   } else {
     let last = prefix.itemsets[prefix.itemsets.length() - 1]
     last[last.length() - 1]
   }
-  for state in states {
+  // Each list is ordered by (sid, end), with nondecreasing starts per sid.
+  // An S-extension at pos only needs the latest end < pos: it minimizes both
+  // the gap and the span. Its segment includes the next end, not the position
+  // after it. I-extensions still examine every end and preserve this order.
+  for i, state in states {
     let (sid, first, last) = state
     let seq = db.sequences[sid]
     if same_event {
@@ -73,17 +76,17 @@ fn extend_projection(
         if item <= last_item {
           continue
         }
-        let key = (item, sid, first, last)
-        if seen.contains(key) {
-          continue
-        }
-        seen[key] = ()
         budget.state()
         let entries = out.get_or_init(item, fn() { [] })
         entries.push(state)
       }
     } else {
-      for pos = last + 1; pos < seq.length(); pos = pos + 1 {
+      let stop = if i + 1 < states.length() && states[i + 1].0 == sid {
+        states[i + 1].2 + 1
+      } else {
+        seq.length()
+      }
+      for pos = last + 1; pos < stop; pos = pos + 1 {
         budget.work.tick()
         if !position_allowed(first, last, pos, c) {
           break
@@ -91,11 +94,6 @@ fn extend_projection(
         let start = if first < 0 { pos } else { first }
         for item in seq[pos] {
           budget.work.tick()
-          let key = (item, sid, start, pos)
-          if seen.contains(key) {
-            continue
-          }
-          seen[key] = ()
           budget.state()
           let entries = out.get_or_init(item, fn() { [] })
           entries.push((sid, start, pos))

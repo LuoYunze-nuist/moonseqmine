@@ -8,6 +8,8 @@ import {
 // Values
 pub fn closed_patterns(Array[FrequentPattern]) -> Array[FrequentPattern] raise MiningError
 
+pub fn closed_patterns_by_ids(Database, Array[FrequentPattern], constraints? : Constraints, max_steps? : Int32) -> Array[FrequentPattern] raise MiningError
+
 pub fn compare_cohorts(Database, Database, Array[Pattern], constraints? : Constraints, max_steps? : Int32) -> Array[CohortComparison] raise MiningError
 
 pub fn constraints(max_gap? : Int32, max_span? : Int32) -> Constraints
@@ -17,6 +19,8 @@ pub fn database(Array[Array[Array[Int32]]]) -> Database raise MiningError
 pub fn decode_labeled_sequences(Database, LabelDictionary) -> Array[Array[Array[String]]] raise MiningError
 
 pub fn encode_labeled_sequences(Array[Array[Array[String]]]) -> (Database, LabelDictionary) raise MiningError
+
+pub fn encode_labeled_sequences_with_dictionary(Array[Array[Array[String]]], LabelDictionary) -> Database raise MiningError
 
 pub fn format_database_json(Database) -> String raise MiningError
 
@@ -48,6 +52,8 @@ pub fn parse_pattern_json(String) -> Pattern raise MiningError
 
 pub fn parse_spmf(String) -> Database raise MiningError
 
+pub fn parse_spmf_lines(String) -> Database raise MiningError
+
 pub fn partition_database(Database, Array[Int32]) -> (DatabaseSelection, DatabaseSelection) raise MiningError
 
 pub fn pattern(Array[Array[Int32]]) -> Pattern raise MiningError
@@ -58,7 +64,7 @@ pub fn relative_min_support(Int32, Int32, Int32) -> Int32 raise MiningError
 
 pub fn select_sequences(Database, Array[Int32]) -> DatabaseSelection raise MiningError
 
-pub fn sequential_rules(Database, Array[FrequentPattern], min_confidence? : Double) -> Array[SequentialRule] raise MiningError
+pub fn sequential_rules(Database, Array[FrequentPattern], min_confidence? : Double, max_steps? : Int32) -> Array[SequentialRule] raise MiningError
 
 pub fn summarize_database(Database) -> DatabaseSummary raise MiningError
 

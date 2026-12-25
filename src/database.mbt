@@ -77,6 +77,7 @@ pub fn database(
 }
 
 ///|
+/// Count stored items without validation. Construct or validate the pattern first.
 pub fn item_count(p : Pattern) -> Int64 {
   let mut total : Int64 = 0L
   for event in p.itemsets {
@@ -86,7 +87,8 @@ pub fn item_count(p : Pattern) -> Int64 {
 }
 
 ///|
-/// Stable structural key, distinct from any human label spelling.
+/// Stable structural key for a canonical pattern. This does not normalize or
+/// validate arrays: use `pattern` or `validate_pattern` before calling.
 pub fn pattern_key(p : Pattern) -> String {
   let events = p.itemsets.map(fn(event) {
     event.map(fn(item) { item.to_string() }).join(",")

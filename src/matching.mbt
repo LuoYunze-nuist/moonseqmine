@@ -77,31 +77,53 @@ fn position_allowed(
 }
 
 ///|
-/// Keep all first/end pairs: earliest-only projections are wrong under max_gap.
+/// Only the unconstrained existence query can commit to the first match.
 fn sequence_matches(
   seq : Array[Array[Int32]],
   p : Pattern,
   c : Constraints,
   budget : WorkBudget,
 ) -> Bool raise MiningError {
+  if seq.length() < p.itemsets.length() ||
+    (c.max_span is Some(span) && span < p.itemsets.length() - 1) {
+    return false
+  }
+  if c.max_gap is None && c.max_span is None {
+    let mut depth = 0
+    for event in seq {
+      budget.tick()
+      if contains_itemset(event, p.itemsets[depth]) {
+        depth += 1
+        if depth == p.itemsets.length() {
+          return true
+        }
+      }
+    }
+    return false
+  }
   let mut states : Array[(Int32, Int32)] = [(-1, -1)]
-  for event in p.itemsets {
+  // Inductively, later prefix ends have starts no earlier than their
+  // predecessors. A position reachable from any prefix is reachable from
+  // the last prefix ending strictly before it, even under both bounds.
+  for depth, event in p.itemsets {
     let next : Array[(Int32, Int32)] = []
-    let seen : Map[(Int32, Int32), Unit] = Map([])
-    for state in states {
+    for i, state in states {
       let (first, last) = state
-      for pos = last + 1; pos < seq.length(); pos = pos + 1 {
+      let stop = if i + 1 < states.length() {
+        states[i + 1].1 + 1
+      } else {
+        seq.length()
+      }
+      for pos = last + 1; pos < stop; pos = pos + 1 {
         budget.tick()
         if !position_allowed(first, last, pos, c) {
           break
         }
         if contains_itemset(seq[pos], event) {
-          let start = if first < 0 { pos } else { first }
-          let pair = (start, pos)
-          if !seen.contains(pair) {
-            seen[pair] = ()
-            next.push(pair)
+          if depth + 1 == p.itemsets.length() {
+            return true
           }
+          next.push((if first < 0 { pos } else { first }, pos))
         }
       }
     }
@@ -110,7 +132,7 @@ fn sequence_matches(
     }
     states = next
   }
-  !states.is_empty()
+  false
 }
 
 ///|

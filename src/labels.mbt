@@ -52,15 +52,39 @@ pub fn encode_labeled_sequences(
   sequences : Array[Array[Array[String]]],
 ) -> (Database, LabelDictionary) raise MiningError {
   let dictionary = label_dictionary()
-  let encoded : Array[Array[Array[Int32]]] = []
+  (encode_labeled_sequences_with_dictionary(sequences, dictionary), dictionary)
+}
+
+///|
+/// Encode additional batches in a single ID space. Check the entire batch
+/// before assigning IDs, so an invalid batch cannot shift future assignments.
+pub fn encode_labeled_sequences_with_dictionary(
+  sequences : Array[Array[Array[String]]],
+  dictionary : LabelDictionary,
+) -> Database raise MiningError {
+  let missing : Map[String, Unit] = Map([])
+  let available = 2147483647 - dictionary.labels.length()
   for sequence_index, sequence in sequences {
-    let events : Array[Array[Int32]] = []
     for event_index, event in sequence {
       if event.is_empty() {
         raise Invalid(
           "empty labeled itemset at sequence \{sequence_index}, itemset \{event_index}",
         )
       }
+      for label in event {
+        if !dictionary.ids.contains(label) && !missing.contains(label) {
+          if missing.length() == available {
+            raise Resource("label dictionary exceeds Int32 capacity")
+          }
+          missing[label] = ()
+        }
+      }
+    }
+  }
+  let encoded : Array[Array[Array[Int32]]] = []
+  for sequence in sequences {
+    let events : Array[Array[Int32]] = []
+    for event in sequence {
       let items : Array[Int32] = []
       for label in event {
         items.push(intern_label(dictionary, label))
@@ -69,7 +93,7 @@ pub fn encode_labeled_sequences(
     }
     encoded.push(events)
   }
-  (database(encoded), dictionary)
+  database(encoded)
 }
 
 ///|

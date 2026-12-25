@@ -1,9 +1,40 @@
 ///|
+/// Reverse greedy matching without constraints bounds every legal path from
+/// above. Do not use the greedy path itself as a constrained witness.
+fn latest_positions(
+  seq : Array[Array[Int32]],
+  p : Pattern,
+  budget : WorkBudget,
+) -> Array[Int32] raise MiningError {
+  let size = p.itemsets.length()
+  let latest = Array::make(size, 0)
+  let mut pos = seq.length() - 1
+  for i = size - 1; i >= 0; i = i - 1 {
+    // Depth zero is checked by the forward walk. When the only remaining
+    // positions are forced, the length bound is already tight.
+    if i > 0 {
+      while pos > i {
+        budget.tick()
+        if contains_itemset(seq[pos], p.itemsets[i]) {
+          break
+        }
+        pos -= 1
+      }
+    }
+    latest[i] = pos
+    pos -= 1
+  }
+  latest
+}
+
+///|
 fn collect_witnesses(
   seq : Array[Array[Int32]],
   p : Pattern,
   sid : Int32,
   c : Constraints,
+  latest : Array[Int32],
+  dead : Array[(Int32, Int32, Int32)],
   positions : Array[Int32],
   out : Array[Witness],
   max_witnesses : Int32,
@@ -19,16 +50,39 @@ fn collect_witnesses(
   }
   let last = if positions.is_empty() { -1 } else { positions[depth - 1] }
   let first = if positions.is_empty() { -1 } else { positions[0] }
-  for pos = last + 1; pos < seq.length(); pos = pos + 1 {
+  // Once a candidate passes the incoming gap check, its suffix depends only
+  // on depth, position and (for span) the first position. Cache one interval
+  // of proven failures per depth. Never merge successful embeddings.
+  let key = if c.max_span is Some(_) { first } else { -1 }
+  let mut pos = last + 1
+  while pos <= latest[depth] {
+    let (start, lo, hi) = dead[depth]
+    if start == key && lo <= pos && pos <= hi {
+      pos = hi + 1
+      continue
+    }
     budget.tick()
     if !position_allowed(first, last, pos, c) {
       break
     }
+    let before = out.length()
     if contains_itemset(seq[pos], p.itemsets[depth]) {
       positions.push(pos)
-      collect_witnesses(seq, p, sid, c, positions, out, max_witnesses, budget)
+      collect_witnesses(
+        seq, p, sid, c, latest, dead, positions, out, max_witnesses, budget,
+      )
       let _ = positions.pop()
     }
+    if out.length() == before {
+      dead[depth] = if start == key && hi + 1 == pos {
+        (key, lo, pos)
+      } else if start == key && lo == pos + 1 {
+        (key, pos, hi)
+      } else {
+        (key, pos, pos)
+      }
+    }
+    pos += 1
   }
 }
 
@@ -55,11 +109,19 @@ pub fn witnesses(
   let out = []
   let budget = WorkBudget::{ steps: 0, limit: max_steps, }
   for sid = 0; sid < db.sequences.length(); sid = sid + 1 {
+    let seq = db.sequences[sid]
+    if seq.length() < p.itemsets.length() ||
+      (constraints.max_span is Some(span) && span < p.itemsets.length() - 1) {
+      continue
+    }
+    let latest = latest_positions(seq, p, budget)
     collect_witnesses(
-      db.sequences[sid],
+      seq,
       p,
       sid,
       constraints,
+      latest,
+      Array::make(p.itemsets.length(), (-1, 0, -1)),
       [],
       out,
       max_witnesses,
@@ -71,6 +133,7 @@ pub fn witnesses(
 
 ///|
 /// Validate externally stored evidence, including its gap/span contract.
+/// This iterative check has no 64-itemset enumeration limit.
 pub fn verify_witness(
   db : Database,
   p : Pattern,

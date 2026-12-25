@@ -40,17 +40,20 @@ fn rule_slice(p : Pattern, start : Int32, end : Int32) -> Pattern {
 /// Positive verified full support guarantees nonzero denominators. Empty
 /// databases return no rules after structural/input validation. Identical input
 /// records are deduplicated; ordering is by full pattern_key then split index.
+/// `max_steps` applies to each separate full, prefix and suffix query.
 /// Every returned prefix and suffix owns independent nested itemset arrays.
 pub fn sequential_rules(
   db : Database,
   patterns : Array[FrequentPattern],
   min_confidence~ : Double = 0.0,
+  max_steps~ : Int32 = 10000000,
 ) -> Array[SequentialRule] raise MiningError {
   if min_confidence != min_confidence ||
     min_confidence < 0.0 ||
     min_confidence > 1.0 {
     raise Invalid("min_confidence must be finite and in 0..1")
   }
+  check_step_limit(max_steps)
   validate_database(db)
   let family = postprocess_family(patterns)
   let database_size = db.sequences.length()
@@ -60,7 +63,7 @@ pub fn sequential_rules(
   let index = support_index(db)
   let result : Array[SequentialRule] = []
   for record in family {
-    let full_support = index.query_support(record.pattern)
+    let full_support = index.query_support(record.pattern, max_steps~)
     if full_support != record.support {
       raise Invalid(
         "supplied support differs from unconstrained database support",
@@ -73,8 +76,8 @@ pub fn sequential_rules(
         split,
         record.pattern.itemsets.length(),
       )
-      let prefix_support = index.query_support(prefix)
-      let suffix_support = index.query_support(suffix)
+      let prefix_support = index.query_support(prefix, max_steps~)
+      let suffix_support = index.query_support(suffix, max_steps~)
       let confidence = full_support.to_double() / prefix_support.to_double()
       if confidence >= min_confidence {
         result.push({

@@ -11,8 +11,10 @@ MoonSeqMine 是用 MoonBit 实现的频繁序列挖掘基础库。输入是**多
 在现有模块根目录安装精确版本；本地检出仓库后也可直接运行下文的三个示例：
 
 ```sh
-moon add LuoYunze-nuist/moonseqmine@0.2.1
+moon add LuoYunze-nuist/moonseqmine@0.3.0
 ```
+
+从 0.2.1 升级时，原有流式解析、独立编码和按支持数判断闭合的入口仍可使用。0.3.0 新增 `parse_spmf_lines`、`encode_labeled_sequences_with_dictionary`、`closed_patterns_by_ids` 和规则的 `max_steps` 参数。
 
 在调用包的 `moon.pkg` 中导入：
 
@@ -38,16 +40,16 @@ test "ordered itemsets" {
 
 ## 核心 API 与约束
 
-- `database`、`pattern` 深拷贝输入并将各项集排序去重，拒绝负 ID、空项集和空模式。空数据库/空序列有效。公共结构可手工构造，因此接受它们的计算入口会重新验证规范性。
+- `database`、`pattern` 深拷贝输入并将各项集排序去重，拒绝负 ID、空项集和空模式。空数据库/空序列有效。挖掘、匹配等可能报错的入口会重验手工构造的值。`item_count` 和 `pattern_key` 只读取存储结构，不排序、去重或验证。请先用 `pattern` 构造，或调用 `validate_pattern` 检查手工值；例如 `[[2,1,2]]` 经构造后键为 `1,2`、项数为 2。
 - `mine(db, options(count, ...), constraints=...)` 同时执行项集内 I-extension 与后继项集 S-extension。`mine_with_stats` 还返回投影扫描次数、累计生成状态数、输出模式数。
 - `top_k(db, k, max_items=..., max_states=..., max_steps=...)` 返回无位置约束下支持度最高的最多 `k` 个模式；结果按支持度降序、`pattern_key` 的稳定升序排序（MoonBit 当前字符串序以长度、再以字典序比较）。它使用动态第 K 支持度阈值剪枝；`k`、`max_items`、状态数和扫描步数会校验，达到 `max_items` 时停止继续扩展，状态数或扫描步数预算耗尽才抛出 `Resource`。它不接受 `max_gap`/`max_span`，因为该 API 的阈值剪枝只对无约束支持保证反单调语义。
 - `options` 默认 `max_items=8`、`max_patterns=10000`、`max_states=1000000`、`max_steps=10000000`。`max_items` 限定所声明的模式族，合法范围 1..64；其他三个预算一旦用尽就抛出 `Resource`，不会返回伪装成完整结果的截断数组。`min_support` 必须为正整数，超过数据库大小返回空结果。
 - `constraints(max_gap=0)` 表示相邻匹配项集之间不能跳过项集；`max_span=2` 表示末位置减首位置最多为 2。均为零基项集位置，非时间秒数。I-extension 不增加位置差。未指定的约束不限制。
-- `support` / `supporting_ids` 返回每记录一次的支持及零基序列 ID；`witnesses` 枚举完整嵌入；`verify_witness` 验证外部保存的证据。证据数量/工作超限报错，不静默截断。证据模式最多 64 个项集。
+- `support` / `supporting_ids` 返回每记录一次的支持及零基序列 ID；`witnesses` 枚举完整嵌入；`verify_witness` 验证外部保存的证据。证据数量/工作超限报错，不静默截断。只有递归枚举 `witnesses` 限制为最多 64 个项集；`verify_witness` 逐项核验，不受此限制。逆向界限扫描和前向枚举都计入 `max_steps`。
 - `support_index` 对数据库建隔离快照及倒排候选表；`query_ids`、`query_support` 仍做精确顺序与位置约束匹配。原数组的后续修改不影响索引。
-- `closed_patterns` / `maximal_patterns` **只相对于所传入的有界模式族**定义。传入不完整列表或 `max_items` 较小，不能据此宣称在无限模式空间中全局闭合/极大。重复模式支持冲突会报错。位置约束可能破坏任意子模式的支持单调性，筛选依旧仅比较传入模式及其实际支持。
+- `closed_patterns` / `maximal_patterns` **只相对于所传入的有界模式族**定义。传入不完整列表或 `max_items` 较小，不能据此宣称在无限模式空间中全局闭合/极大。重复模式支持冲突会报错。`closed_patterns` 直接比较传入的支持数，不校验记录集合。例：两条记录 `1→2→3` 和 `1→3`，要求相邻时，长短模式各命中一条，但命中对象不同。若要保留这种差别，使用 `closed_patterns_by_ids(db, patterns, constraints=...)`，它逐模式重验支持数，仅在严格超模式覆盖相同记录时移除短模式。`max_steps` 按每次索引查询单独计。
 - `compare_cohorts` 给出两组支持率、差值和可选比值；空群组支持率定义为 0，背景率为 0 时比值为 `None`。
-- `sequential_rules` 只在完整项集边界拆分前缀/后缀，非空数据库重新核对无约束支持，计算 confidence 和 lift；空库在输入结构校验后返回空数组。它不接受位置约束语义，不推断因果或显著性。
+- `sequential_rules` 只在完整项集边界拆分前缀/后缀，非空数据库重新核对无约束支持，计算 confidence 和 lift；空库在输入结构校验后返回空数组。可传 `max_steps`（默认 10000000），完整模式、前缀和后缀的每次支持查询分别计步。它不接受位置约束语义，不推断因果或显著性。
 - `select_sequences` / `partition_database` 保留来源序列 ID，拒绝重复加权；`relative_min_support(N,a,b)` 用 Int64 精确计算 `ceil(N*a/b)`；空库返回 0，需要调用方先处理再传给 `options`。`summarize_database` 区分记录支持与事件出现次数。
 
 完整公共接口见 [`src/pkg.generated.mbti`](src/pkg.generated.mbti)，实现约束见 [架构说明](docs/architecture.md)。所有错误统一为 `MiningError` 的 `Invalid`、`Parse` 或 `Resource`。
@@ -56,9 +58,19 @@ test "ordered itemsets" {
 
 `parse_database_json` / `format_database_json` 使用三层整数数组，模式 JSON 为两层数组；拒绝浮点、指数、负数、溢出、尾逗号和错误层级，避免 Double 转换损失。构造过程规范化各项集，不改变序列顺序。
 
-`parse_spmf` / `format_spmf` 支持正整数项、`-1` 项集结束、`-2` 序列结束，以及以 `#`、`%`、`@` 开头的注释行。拒绝截断、0、未知负数及溢出。整数模型允许 ID 0，而 SPMF 子格式不允许；不隐式改写 ID，标签字典用户应选择 JSON 或显式采用正整数映射。
+`parse_spmf` / `format_spmf` 支持正整数项、`-1` 项集结束、`-2` 序列结束，以及以 `#`、`%`、`@` 开头的注释行。`parse_spmf` 是令牌流，允许跨行或同一行多条记录。若数据源约定每行一个请求，应改用 `parse_spmf_lines`：忽略空行及整行注释，逐行检查 `-2`，拒绝跨行拼接或同行多条。两种模式都拒绝文件末尾截断、0、未知负数及溢出。整数模型允许 ID 0，而 SPMF 子格式不允许；不隐式改写 ID，标签字典用户应选择 JSON 或显式采用正整数映射。
 
-`encode_labeled_sequences` 按首次出现顺序分配从 0 开始的 ID，返回数据库和私有存储的 `LabelDictionary`；`intern_label`、`label_of`、`decode_labeled_sequences` 支持复用。字符串严格保留大小写和 Unicode，不自动归一化。应保存配套字典，不能混用不同字典解释同一 ID。
+`encode_labeled_sequences` 按首次出现顺序分配从 0 开始的 ID，返回数据库和私有存储的 `LabelDictionary`；`intern_label`、`label_of`、`decode_labeled_sequences` 支持复用。字符串严格保留大小写和 Unicode，不自动归一化。应保存配套字典，不能混用不同字典解释同一 ID。数字数据库本身不带字典标识；Top-K 并列顺序只对固定的 ID 映射稳定。分批导入时复用同一字典，或先统一编码再用 `partition_database` 分组。复用字典时，非法批次不会占用新 ID。
+
+```moonbit
+test "shared labels across cohorts" {
+  let (fg, dict) = @seq.encode_labeled_sequences([[["login"], ["pay"]]])
+  let bg = @seq.encode_labeled_sequences_with_dictionary([[["pay"], ["login"]]], dict)
+  let p = @seq.pattern([[0], [1]])
+  let c = @seq.compare_cohorts(fg, bg, [p])[0]
+  assert_eq((c.foreground_support, c.background_support), (1, 0))
+}
+```
 
 ## 三个可运行场景
 

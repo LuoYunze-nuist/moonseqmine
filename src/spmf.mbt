@@ -15,15 +15,35 @@ fn spmf_error(offset : Int32, message : String) -> MiningError {
 /// Item IDs must be positive Int32 values; -1 closes a nonempty itemset.
 /// Constructors normalize item order and remove duplicate IDs within itemsets.
 pub fn parse_spmf(text : String) -> Database raise MiningError {
+  parse_spmf_impl(text, strict_lines=false)
+}
+
+///|
+/// Require one complete record per nonblank, noncomment line (CR, LF or CRLF).
+/// In particular a missing -2 must not join events from separate requests.
+pub fn parse_spmf_lines(text : String) -> Database raise MiningError {
+  parse_spmf_impl(text, strict_lines=true)
+}
+
+///|
+fn parse_spmf_impl(
+  text : String,
+  strict_lines~ : Bool,
+) -> Database raise MiningError {
   let sequences : Array[Array[Array[Int32]]] = []
   let mut sequence : Array[Array[Int32]] = []
   let mut itemset : Array[Int32] = []
   let mut offset = 0
   let mut line_start = true
+  let mut ended = false
   while offset < text.length() {
     let code = text[offset].to_int()
     if spmf_space(code) {
       if code == 10 || code == 13 {
+        if strict_lines && (!itemset.is_empty() || !sequence.is_empty()) {
+          raise spmf_error(offset, "incomplete record before line break")
+        }
+        ended = false
         line_start = true
       }
       offset += 1
@@ -36,6 +56,9 @@ pub fn parse_spmf(text : String) -> Database raise MiningError {
         offset += 1
       }
       continue
+    }
+    if strict_lines && ended {
+      raise spmf_error(offset, "multiple records on one line")
     }
     line_start = false
     let start = offset
@@ -77,6 +100,7 @@ pub fn parse_spmf(text : String) -> Database raise MiningError {
         if !itemset.is_empty() {
           raise spmf_error(start, "missing -1 before -2")
         }
+        ended = true
         sequences.push(sequence)
         sequence = []
       }

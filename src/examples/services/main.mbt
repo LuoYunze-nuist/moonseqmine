@@ -2,7 +2,7 @@
 
 ///|
 fn main raise {
-  let db = @seq.parse_spmf(
+  let db = @seq.parse_spmf_lines(
     "1 -1 2 3 -1 4 -1 -2\n1 -1 2 -1 4 -1 -2\n1 -1 9 -1 4 -1 -2\n",
   )
   let c = @seq.constraints(max_gap=0)

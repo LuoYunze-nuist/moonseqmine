@@ -41,16 +41,17 @@ fn postprocess_family(
 
 ///|
 fn postprocess_select(
-  patterns : Array[FrequentPattern],
+  family : Array[FrequentPattern],
   same_support~ : Bool,
+  coverage~ : Array[Array[Int32]] = [],
 ) -> Array[FrequentPattern] raise MiningError {
-  let family = postprocess_family(patterns)
   let result : Array[FrequentPattern] = []
-  for candidate in family {
+  for i, candidate in family {
     let mut removed = false
-    for other in family {
+    for j, other in family {
       if item_count(candidate.pattern) < item_count(other.pattern) &&
         (!same_support || candidate.support == other.support) &&
+        (coverage.is_empty() || coverage[i] == coverage[j]) &&
         is_subpattern(candidate.pattern, other.pattern) {
         removed = true
         break
@@ -73,7 +74,34 @@ fn postprocess_select(
 pub fn closed_patterns(
   patterns : Array[FrequentPattern],
 ) -> Array[FrequentPattern] raise MiningError {
-  postprocess_select(patterns, same_support=true)
+  postprocess_select(postprocess_family(patterns), same_support=true)
+}
+
+///|
+/// Keep a pattern unless a strict superpattern in the supplied family covers
+/// exactly the same sequence IDs. Recheck every supplied count using the
+/// same constraints. The step budget applies separately to each index query.
+pub fn closed_patterns_by_ids(
+  db : Database,
+  patterns : Array[FrequentPattern],
+  constraints~ : Constraints = constraints(),
+  max_steps~ : Int32 = 10000000,
+) -> Array[FrequentPattern] raise MiningError {
+  validate_constraints(constraints)
+  check_step_limit(max_steps)
+  let family = postprocess_family(patterns)
+  let index = support_index(db)
+  let coverage = []
+  for record in family {
+    let ids = index.query_ids(record.pattern, constraints~, max_steps~)
+    if ids.length() != record.support {
+      raise Invalid(
+        "supplied support differs from database support under these constraints",
+      )
+    }
+    coverage.push(ids)
+  }
+  postprocess_select(family, same_support=true, coverage~)
 }
 
 ///|
@@ -83,5 +111,5 @@ pub fn closed_patterns(
 pub fn maximal_patterns(
   patterns : Array[FrequentPattern],
 ) -> Array[FrequentPattern] raise MiningError {
-  postprocess_select(patterns, same_support=false)
+  postprocess_select(postprocess_family(patterns), same_support=false)
 }
