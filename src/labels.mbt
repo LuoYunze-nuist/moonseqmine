@@ -3,9 +3,9 @@
 /// Label spellings are exact: empty strings and Unicode are accepted without
 /// trimming, case folding, or Unicode normalization. Storage stays private so
 /// callers cannot invalidate IDs already stored in a database.
-pub struct LabelDictionary {
-  priv labels : Array[String]
-  priv ids : Map[String, Int32]
+struct LabelDictionary {
+  labels : Array[String]
+  ids : Map[String, Int32]
 }
 
 ///|

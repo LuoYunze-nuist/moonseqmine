@@ -11,6 +11,7 @@ jobs:
       fail-fast: false
       matrix:
         target: [wasm-gc, wasm, js, native]
+        compiler: ["1.0.0-rc2+ca74ebe6d", "1.0.0-rc3+59b6157b9"]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,15 +20,20 @@ jobs:
       - name: Install official MoonBit toolchain
         run: |
           curl --fail --silent --show-error --location https://cli.moonbitlang.com/install/unix.sh -o /tmp/install-moonbit.sh
-          bash /tmp/install-moonbit.sh '1.0.0-rc2+ca74ebe6d'
+          bash /tmp/install-moonbit.sh '${{ matrix.compiler }}'
           echo "$HOME/.moon/bin" >> "$GITHUB_PATH"
       - name: Verify compiler baseline
-        run: python3 scripts/check_toolchain.py
-      - name: Check formatting and public interfaces
+        run: python3 scripts/check_toolchain.py ${{ contains(matrix.compiler, '-rc3+') && '--rc3' || '' }}
+      - name: Check formatting
+        run: moon fmt --check
+      - name: Check public interfaces on the release compiler
+        if: contains(matrix.compiler, '-rc2+')
         run: |
-          moon fmt --check
           moon info
           git diff --exit-code -- src/pkg.generated.mbti
+      - name: Test README in an empty module
+        if: matrix.target == 'wasm-gc'
+        run: python3 scripts/check_quickstart.py
       - name: Check build and test
         run: |
           moon check --target ${{ matrix.target }} --deny-warn

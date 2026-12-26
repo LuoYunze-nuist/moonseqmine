@@ -6,25 +6,30 @@ MoonSeqMine 是用 MoonBit 实现的频繁序列挖掘基础库。输入是**多
 
 ## 安装与快速开始
 
-发布检查固定使用 `moonc v1.0.0-rc2+ca74ebe6d` 和 `moon` / `moonrun 0.1.20261207`，在仓库根目录执行 `python scripts/check_toolchain.py` 可核对。库原有兼容下限为 `moonc >= 0.10.20`；另用 `moonc 0.10.22+124d61d05`、`moon` / `moonrun 0.1.20261119` 做兼容回归，不代表逐版实测。库为纯 MoonBit，面向 wasm-gc、wasm、js、native；native 需要 C 编译器，JS 运行需要 Node.js。
+只需 MoonBit 工具链即可运行下面的 wasm-gc 测试。已有模块可从第 2 步开始；如果只想运行仓库中的示例，直接看[三个可运行场景](#三个可运行场景)。
 
-在现有模块根目录安装精确版本；本地检出仓库后也可直接运行下文的三个示例：
+**1. 建立空模块。** 在空目录中新建 `moon.mod`：
 
-```sh
-moon add LuoYunze-nuist/moonseqmine@0.3.1
+```
+name = "demo/seqmine"
+version = "0.1.0"
 ```
 
-从 0.2.1 升级时，原有流式解析、独立编码和按支持数判断闭合的入口仍可使用。0.3.0 新增 `parse_spmf_lines`、`encode_labeled_sequences_with_dictionary`、`closed_patterns_by_ids` 和规则的 `max_steps` 参数。
+**2. 安装依赖。** 在 `moon.mod` 所在目录运行：
 
-在调用包的 `moon.pkg` 中导入：
+```sh
+moon add LuoYunze-nuist/moonseqmine@0.3.2
+```
+
+**3. 只给白盒测试导入库。** 在同一目录新建 `moon.pkg`，写入以下内容。已有包请将依赖合并到对应的导入块：
 
 ```text
 import {
   "LuoYunze-nuist/moonseqmine" @seq,
-}
+} for "wbtest"
 ```
 
-可将下面的测试放进调用包（作为 `quickstart_wbtest.mbt`）：
+**4. 验证结果。** 在同一目录新建 `quickstart_wbtest.mbt`：
 
 ```moonbit
 test "ordered itemsets" {
@@ -36,7 +41,15 @@ test "ordered itemsets" {
 }
 ```
 
-执行 `moon test --target wasm-gc --deny-warn`。空序列仍计入数据库大小；`[[1,2],[3]]` 与 `[[1],[2],[3]]` 不等价。
+```sh
+moon test . --target wasm-gc --deny-warn
+```
+
+空模块应通过 1 个测试。模式 `1 → 3` 命中第 0、1 条记录，支持数为 2。空序列计入数据库大小；`[[1,2],[3]]` 与 `[[1],[2],[3]]` 不等价。
+
+**在业务代码中使用：** 当普通 `.mbt` 文件也调用 `@seq` 时，去掉 `moon.pkg` 中的 `for "wbtest"`，改用普通导入。已有普通导入的包无需重复导入。反之，如果只有白盒测试使用该库，保留 `for "wbtest"`，否则严格检查会报未使用的包。
+
+从 0.2.1 升级时，原有流式解析、独立编码和按支持数判断闭合的入口仍可使用。0.3.0 新增 `parse_spmf_lines`、`encode_labeled_sequences_with_dictionary`、`closed_patterns_by_ids` 和规则的 `max_steps` 参数。
 
 ## 核心 API 与约束
 
@@ -97,7 +110,13 @@ for record in ranked {
 
 ## 检查与测试
 
+发布基线为 `moonc v1.0.0-rc2+ca74ebe6d`（`moon` / `moonrun 0.1.20261207`），CI 同时检查 `moonc v1.0.0-rc3+59b6157b9`（`moon` / `moonrun 0.1.20261218`）。库的兼容下限为 `moonc 0.10.20`，另用 `moonc 0.10.22+124d61d05` 做兼容回归，不代表逐版实测。JS 运行需要 Node.js，native 需要 C 编译器。
+
+在仓库根目录执行以下命令。若使用 RC3，第一条改为 `python scripts/check_toolchain.py --rc3`，并跳过 `moon info`（提交的 `pkg.generated.mbti` 由 RC2 生成，RC3 的文件头不同）。`check_quickstart.py` 在临时空模块中用当前源码验证上述示例，不下载已发布的库。
+
 ```sh
+python scripts/check_toolchain.py
+python scripts/check_quickstart.py
 moon info
 moon fmt --check
 moon check --deny-warn --target wasm-gc

@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Reject mixed or drifting tools in the pinned release build."""
+import argparse
 import subprocess
 
 
-COMPILER = "v1.0.0-rc2+ca74ebe6d"
-TOOLS = "0.1.20261207"
+RELEASE = ("v1.0.0-rc2+ca74ebe6d", "0.1.20261207")
+RC3 = ("v1.0.0-rc3+59b6157b9", "0.1.20261218")
 
 
 def output(*command):
@@ -13,6 +14,9 @@ def output(*command):
 
 
 def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--rc3", action="store_true", help="Check the RC3 compatibility build")
+    compiler, tools = RC3 if parser.parse_args().rc3 else RELEASE
     versions = output("moon", "version", "--all")
     print(versions)
     actual = {}
@@ -20,13 +24,13 @@ def main():
         parts = line.split()
         if len(parts) >= 2:
             actual[parts[0]] = parts[1]
-    for tool, expected in (("moon", TOOLS), ("moonc", COMPILER), ("moonrun", TOOLS)):
+    for tool, expected in (("moon", tools), ("moonc", compiler), ("moonrun", tools)):
         if actual.get(tool) != expected:
             raise SystemExit(f"Expected {tool} {expected}, got {actual.get(tool)!r}")
     # A different executable on PATH can disagree with moon's selected root.
-    if output("moonc", "-v").split()[:1] != [COMPILER]:
+    if output("moonc", "-v").split()[:1] != [compiler]:
         raise SystemExit("moonc on PATH does not match the pinned compiler")
-    if output("moonrun", "--version").split()[:2] != ["moonrun", TOOLS]:
+    if output("moonrun", "--version").split()[:2] != ["moonrun", tools]:
         raise SystemExit("moonrun on PATH does not match the pinned runtime")
 
 

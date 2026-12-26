@@ -174,9 +174,7 @@ pub fn ItemFrequency::equal(Self, Self) -> Bool
 pub fn ItemFrequency::not_equal(Self, Self) -> Bool
 pub fn ItemFrequency::to_repr(Self) -> @debug.Repr
 
-pub struct LabelDictionary {
-  // private fields
-}
+type LabelDictionary
 
 #derive(Eq, @debug.Debug)
 pub(all) struct MiningResult {
@@ -232,9 +230,7 @@ pub fn SequentialRule::equal(Self, Self) -> Bool
 pub fn SequentialRule::not_equal(Self, Self) -> Bool
 pub fn SequentialRule::to_repr(Self) -> @debug.Repr
 
-pub struct SupportIndex {
-  // private fields
-}
+type SupportIndex
 pub fn SupportIndex::query_ids(Self, Pattern, constraints? : Constraints, max_steps? : Int32) -> Array[Int32] raise MiningError
 pub fn SupportIndex::query_support(Self, Pattern, constraints? : Constraints, max_steps? : Int32) -> Int32 raise MiningError
 pub fn SupportIndex::sequence_count(Self) -> Int32
