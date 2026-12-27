@@ -6,7 +6,7 @@ MoonSeqMine 是用 MoonBit 实现的频繁序列挖掘基础库。输入是**多
 
 ## 安装与快速开始
 
-只需 MoonBit 工具链即可运行下面的 wasm-gc 测试。已有模块可从第 2 步开始；如果只想运行仓库中的示例，直接看[三个可运行场景](#三个可运行场景)。
+下面的 wasm-gc 测试只需 MoonBit 工具链，主基线为 `moonc v1.0.0-rc3+59b6157b9`。已有模块可从第 2 步开始；如果只想运行仓库中的示例，直接看[三个可运行场景](#三个可运行场景)。
 
 **1. 建立空模块。** 在空目录中新建 `moon.mod`：
 
@@ -18,7 +18,7 @@ version = "0.1.0"
 **2. 安装依赖。** 在 `moon.mod` 所在目录运行：
 
 ```sh
-moon add LuoYunze-nuist/moonseqmine@0.3.3
+moon add LuoYunze-nuist/moonseqmine@0.3.4
 ```
 
 **3. 只给白盒测试导入库。** 在同一目录新建 `moon.pkg`，写入以下内容。已有包请将依赖合并到对应的导入块：
@@ -55,7 +55,7 @@ moon test . --target wasm-gc --deny-warn
 
 - `database`、`pattern` 深拷贝输入并将各项集排序去重，拒绝负 ID、空项集和空模式。空数据库/空序列有效。挖掘、匹配等可能报错的入口会重验手工构造的值。`item_count` 和 `pattern_key` 只读取存储结构，不排序、去重或验证。请先用 `pattern` 构造，或调用 `validate_pattern` 检查手工值；例如 `[[2,1,2]]` 经构造后键为 `1,2`、项数为 2。
 - `mine(db, options(count, ...), constraints=...)` 同时执行项集内 I-extension 与后继项集 S-extension。`mine_with_stats` 还返回投影扫描次数、累计生成状态数、输出模式数。
-- `top_k(db, k, max_items=..., max_states=..., max_steps=...)` 返回无位置约束下支持度最高的最多 `k` 个模式；结果按支持度降序、`pattern_key` 的稳定升序排序（MoonBit 当前字符串序以长度、再以字典序比较）。它使用动态第 K 支持度阈值剪枝；`k`、`max_items`、状态数和扫描步数会校验，达到 `max_items` 时停止继续扩展，状态数或扫描步数预算耗尽才抛出 `Resource`。它不接受 `max_gap`/`max_span`，因为该 API 的阈值剪枝只对无约束支持保证反单调语义。
+- `top_k(db, k, max_items=..., max_states=..., max_steps=...)` 返回最多 `k` 个模式，按支持度降序排列。同分时先按 `pattern_key` 长度升序，再按字典序排列，例如 `2`、`10`、`1,2`、`1;2`。先排单项，再跳过不可能超过当前第 K 名的扩展。`k` 必须为正，不接受 `max_gap`/`max_span`。达到 `max_items` 正常停止扩展，超过状态或扫描步数预算则抛出 `Resource`。
 - `options` 默认 `max_items=8`、`max_patterns=10000`、`max_states=1000000`、`max_steps=10000000`。`max_items` 限定所声明的模式族，合法范围 1..64；其他三个预算一旦用尽就抛出 `Resource`，不会返回伪装成完整结果的截断数组。`min_support` 必须为正整数，超过数据库大小返回空结果。
 - `constraints(max_gap=0)` 表示相邻匹配项集之间不能跳过项集；`max_span=2` 表示末位置减首位置最多为 2。均为零基项集位置，非时间秒数。I-extension 不增加位置差。未指定的约束不限制。
 - `support` / `supporting_ids` 返回每记录一次的支持及零基序列 ID；`witnesses` 枚举完整嵌入；`verify_witness` 验证外部保存的证据。证据数量/工作超限报错，不静默截断。只有递归枚举 `witnesses` 限制为最多 64 个项集；`verify_witness` 逐项核验，不受此限制。逆向界限扫描和前向枚举都计入 `max_steps`。
@@ -110,14 +110,15 @@ for record in ranked {
 
 ## 检查与测试
 
-发布基线为 `moonc v1.0.0-rc2+ca74ebe6d`（`moon` / `moonrun 0.1.20261207`），CI 同时检查 `moonc v1.0.0-rc3+59b6157b9`（`moon` / `moonrun 0.1.20261218`）。库的兼容下限为 `moonc 0.10.20`，另用 `moonc 0.10.22+124d61d05` 做兼容回归，不代表逐版实测。JS 运行需要 Node.js，native 需要 C 编译器。
+发布基线为 `moonc v1.0.0-rc3+59b6157b9`（`moon` / `moonrun 0.1.20261218`），CI 保留 `moonc v1.0.0-rc2+ca74ebe6d`（`moon` / `moonrun 0.1.20261207`）兼容矩阵。库原有的兼容下限为 `moonc 0.10.20`，历史上另用 `moonc 0.10.22+124d61d05` 做过回归，不代表逐版实测。JS 运行需要 Node.js，native 需要 C 编译器。
 
-在仓库根目录执行以下命令。若使用 RC3，第一条改为 `python scripts/check_toolchain.py --rc3`，并跳过 `moon info`（提交的 `pkg.generated.mbti` 由 RC2 生成，RC3 的文件头不同）。`check_quickstart.py` 在临时空模块中用当前源码验证上述示例，不下载已发布的库。
+在干净的仓库根目录执行以下命令。`check_quickstart.py` 在临时空模块中用当前源码验证上述示例，不下载已发布的库。RC3 用 `moon info` 重新生成库和三个示例的接口文件，再检查是否有差异。若做 RC2 兼容检查，第一条改为 `python scripts/check_toolchain.py --rc2`，跳过 `moon info` 和 `git diff`（两版生成的文件头不同）。
 
 ```sh
 python scripts/check_toolchain.py
 python scripts/check_quickstart.py
 moon info
+git diff --exit-code -- ':(glob)src/**/pkg.generated.mbti'
 moon fmt --check
 moon check --deny-warn --target wasm-gc
 moon build --deny-warn --target wasm-gc
@@ -126,7 +127,7 @@ moon test --deny-warn --target wasm-gc
 
 将目标改为 `wasm`、`js`、`native` 可重复其他后端检查、构建及测试。CI 为四个目标配置了这些步骤和三个示例；native 实际运行结果须核对相应提交的 Ubuntu CI，不能由其他后端推断。
 
-核心测试包括 864 次独立源序列位置/项子集穷举对照（非调用同一挖掘器作期望）、Top-K 多个 `k` 值与独立 powerset oracle 对照，以及 128 个 Python PrefixSpan 标量序列差分用例。仅生成的测试向量不计入生产行数。可重建参考向量：
+当前 210 个测试包括 864 组独立源序列位置/项子集穷举对照、Top-K 同分剪枝与多位 ID 排序回归，以及 128 个 Python PrefixSpan 标量序列差分用例。Top-K 在小型数据库上逐个 `k` 与独立穷举结果比较；另用一个含 `0..23` 的项集验证默认参数下第一名为单项 `0`，支持数为 1。生成的测试向量不计入生产行数。可重建参考向量：
 
 ```sh
 python -m pip install -r scripts/reference-requirements.txt

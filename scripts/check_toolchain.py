@@ -4,8 +4,8 @@ import argparse
 import subprocess
 
 
-RELEASE = ("v1.0.0-rc2+ca74ebe6d", "0.1.20261207")
-RC3 = ("v1.0.0-rc3+59b6157b9", "0.1.20261218")
+RELEASE = ("v1.0.0-rc3+59b6157b9", "0.1.20261218")
+RC2 = ("v1.0.0-rc2+ca74ebe6d", "0.1.20261207")
 
 
 def output(*command):
@@ -15,8 +15,10 @@ def output(*command):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--rc3", action="store_true", help="Check the RC3 compatibility build")
-    compiler, tools = RC3 if parser.parse_args().rc3 else RELEASE
+    baseline = parser.add_mutually_exclusive_group()
+    baseline.add_argument("--rc3", action="store_true", help="Check the RC3 release build (default)")
+    baseline.add_argument("--rc2", action="store_true", help="Check the RC2 compatibility build")
+    compiler, tools = RC2 if parser.parse_args().rc2 else RELEASE
     versions = output("moon", "version", "--all")
     print(versions)
     actual = {}

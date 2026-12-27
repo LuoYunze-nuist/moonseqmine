@@ -185,25 +185,42 @@ impl Compare for RankedPattern with fn compare(self, other) {
 }
 
 ///|
+// Support cannot increase. At equal support, keys use length then lexical
+// order. Even the shortest I/S extension appends a separator and a digit;
+// ",0" is a lower bound, not an actual I-extension of a nonnegative ID.
+fn RankedPattern::can_extend_before(
+  self : RankedPattern,
+  cutoff : RankedPattern,
+  same_event : Bool,
+) -> Bool {
+  if self.record.support != cutoff.record.support {
+    return self.record.support > cutoff.record.support
+  }
+  let suffix = if same_event { ",0" } else { ";0" }
+  self.key + suffix < cutoff.key
+}
+
+///|
 fn insert_top_k(
   results : @priority_queue.PriorityQueue[RankedPattern],
   record : FrequentPattern,
   k : Int32,
-) -> Unit {
+) -> RankedPattern? {
   let candidate = RankedPattern::{ key: pattern_key(record.pattern), record, }
   if results.length() == k && results.peek() is Some(worst) {
     if candidate >= worst {
-      return
+      return None
     }
     let _ = results.pop()
   }
   results.push(candidate)
+  Some(candidate)
 }
 
 ///|
 fn grow_top_k(
   db : Database,
-  prefix : Pattern,
+  prefix : RankedPattern,
   states : Array[(Int32, Int32, Int32)],
   depth : Int32,
   budget : ProjectionBudget,
@@ -213,15 +230,16 @@ fn grow_top_k(
   if depth >= budget.options.max_items {
     return
   }
-  // Top-K is deliberately limited to unconstrained support, where support
-  // is anti-monotone and threshold pruning is sound.
+  // Recheck before each projection: I-extensions can tighten the S cutoff.
   for same_event in [true, false] {
-    if same_event && prefix.itemsets.is_empty() {
+    if results.length() == k &&
+      results.peek() is Some(worst) &&
+      !prefix.can_extend_before(worst, same_event) {
       continue
     }
     let projections = extend_projection(
       db,
-      prefix,
+      prefix.record.pattern,
       states,
       same_event,
       constraints(),
@@ -240,15 +258,18 @@ fn grow_top_k(
         count < worst.record.support {
         continue
       }
-      let itemsets = prefix.itemsets.map(fn(event) { event.copy() })
+      let itemsets = prefix.record.pattern.itemsets.map(fn(event) {
+        event.copy()
+      })
       if same_event {
         itemsets[itemsets.length() - 1].push(item)
       } else {
         itemsets.push([item])
       }
-      let next = Pattern::{ itemsets, }
-      insert_top_k(results, { pattern: next, support: count, }, k)
-      grow_top_k(db, next, next_states, depth + 1, budget, k, results)
+      let record = FrequentPattern::{ pattern: { itemsets, }, support: count, }
+      if insert_top_k(results, record, k) is Some(next) {
+        grow_top_k(db, next, next_states, depth + 1, budget, k, results)
+      }
     }
   }
 }
@@ -256,12 +277,10 @@ fn grow_top_k(
 ///|
 /// Return at most `k` of the best unconstrained sequence patterns within
 /// the `max_items`-bounded pattern family, ordered by descending sequence support
-/// and then by stable structural key. Ties at the cutoff are resolved by the
-/// key, so the result is deterministic. The search uses a dynamic kth-support
-/// threshold; unlike constrained mining, this pruning is sound because
-/// unconstrained sequence support is anti-monotone. Reaching `max_items` is a
-/// normal search boundary; `max_states` and `max_steps` are hard failure
-/// limits.
+/// and then by structural key (shorter first, then lexical). An extension
+/// cannot gain support or shorten its key, so the search skips branches
+/// that cannot beat the kth result. Reaching `max_items` is a normal search
+/// boundary; `max_states` and `max_steps` are hard failure limits.
 pub fn top_k(
   db : Database,
   k : Int32,
@@ -294,7 +313,32 @@ pub fn top_k(
   }
   let results : @priority_queue.PriorityQueue[RankedPattern] = @priority_queue.PriorityQueue([],
   )
-  grow_top_k(db, { itemsets: [], }, initial, 0, budget, k, results)
+  // Rank all singletons before descending. Every descendant ranks strictly
+  // after its prefix, so only retained roots can contribute to the final K.
+  let roots = extend_projection(
+    db,
+    { itemsets: [], },
+    initial,
+    false,
+    constraints(),
+    budget,
+  )
+  for item, states in roots {
+    let record = FrequentPattern::{
+      pattern: { itemsets: [[item]], },
+      support: projection_support(states),
+    }
+    ignore(insert_top_k(results, record, k))
+  }
+  if max_items > 1 {
+    // Snapshot the heap before descendants can replace any of these roots.
+    let seeds = results.to_array()
+    seeds.rev_in_place()
+    for seed in seeds {
+      let item = seed.record.pattern.itemsets[0][0]
+      grow_top_k(db, seed, roots[item], 1, budget, k, results)
+    }
+  }
   let ranked = results.to_array()
   ranked.rev_in_place()
   ranked.map(fn(entry) { entry.record })
